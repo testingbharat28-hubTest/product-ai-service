@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Search Products</title>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.2"></script>
+
+    <!-- Web Awesome 3.0 -->
+    <link rel="stylesheet" href="https://early.webawesome.com/webawesome@3.0.0-beta.4/dist/styles/webawesome.css"/>
+    <script type="module" src="https://early.webawesome.com/webawesome@3.0.0-beta.4/dist/webawesome.loader.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color:#f7f7f7; margin:0; padding:0; }
+        .container { max-width:1200px; margin:2rem auto; padding:1rem; }
+        .wa-card { background:#fff; padding:1rem; border-radius:0.5rem; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+        .flex-between { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
+        table { width:100%; border-collapse:collapse; margin-top:1rem; }
+        table th, table td { padding:0.75rem; border-bottom:1px solid #eee; text-align:left; }
+        table thead { background-color:#4f46e5; color:#fff; }
+        tbody tr:hover { background-color:#e0e7ff; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="flex-between">
+        <h1>Search Products</h1>
+        <wa-button onclick="window.location.href='/products'" class="wa-button wa-button-secondary">
+            <wa-icon slot="start" name="arrow-left"></wa-icon> Back
+        </wa-button>
+    </div>
+
+    <div class="wa-card" style="margin-top:1rem;">
+        <input type="text"
+               class="wa-input"
+               name="query"
+               placeholder="Type to search by title..."
+               hx-get="/products/search/results"
+               hx-trigger="keyup changed delay:300ms"
+               hx-target="#results"
+               hx-indicator=".htmx-indicator"
+               style="width:100%;"/>
+
+        <div id="results" style="margin-top:1rem;">
+            <!-- Results table fragment loads here -->
+        </div>
+    </div>
+</div>
+</body>
+</html>

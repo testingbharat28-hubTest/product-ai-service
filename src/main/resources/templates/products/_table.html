@@ -1,0 +1,47 @@
+<div th:fragment="table">
+    <table class="wa-table" style=" width:100%; border-radius:0.5rem; overflow:hidden;">
+        <thead style="margin-top: 1rem; background-color:var(--wa-primary-bg); color:var(--wa-primary-text);">
+        <tr>
+            <th>Title</th>
+            <th>Vendor</th>
+            <th>Type</th>
+            <th>Created</th>
+            <th class="action-col">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${products}" style="border-bottom:1px solid #eee;">
+
+            <td>
+                <span th:text="${p.title}"></span>
+            </td>
+            <td th:text="${p.vendor}">Vendor</td>
+            <td th:text="${p.productType}">Type</td>
+            <td th:text="${p.createdAt != null ? #temporals.format(p.createdAt, 'yyyy-MM-dd HH:mm') : ''}">Created</td>
+
+            <td class="action-col">
+                <!-- Edit button -->
+                <wa-button type="button" appearance="accent" variant="brand"
+                        th:onclick="'window.location.href=\'' + @{/products/{id}/edit(id=${p.id})} + '\';'"
+                        class="wa-button wa-button-secondary wa-button-small">
+                    <wa-icon slot="start" name="edit"></wa-icon> Edit
+
+                </wa-button>
+
+                <!-- Delete button -->
+                <wa-button hx-delete="#"  appearance="accent" variant="danger"
+                        th:attr="hx-delete=@{/products/{id}(id=${p.id})}"
+                        hx-target="#table"
+                        hx-confirm="Are you sure you want to delete this product?"
+                        class="wa-button wa-button-danger wa-button-small">
+                    <wa-icon slot="start" name="trash"></wa-icon> Delete
+                </wa-button>
+
+            </td>
+        </tr>
+
+        <!-- Inline edit row (loaded dynamically) -->
+        <tr id="edit-${p.id}" th:if="${false}"></tr>
+        </tbody>
+    </table>
+</div>
