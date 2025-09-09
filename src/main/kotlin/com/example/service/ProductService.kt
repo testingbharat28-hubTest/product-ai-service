@@ -109,22 +109,5 @@ class ProductService(
         productRepository.save(product)
     }
 
-    fun update(id: Long, productReq: ProductAddRequest) {
-        // Optionally: check if product exists first
-        val existingProduct = productRepository.findById(id)
-            ?: throw RuntimeException("Product with id $id not found")
-
-        val updatedProduct = Product(
-            id = id,
-            title = productReq.title,
-            vendor = productReq.vendor,
-            productType = productReq.productType,
-            createdAt = existingProduct.createdAt,
-            updatedAt = OffsetDateTime.now()
-        )
-
-        println("Updating product with id $id...")
-        productRepository.update(updatedProduct)
-    }
 
 }

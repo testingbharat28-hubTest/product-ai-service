@@ -1,6 +1,7 @@
 package com.example.controller
 
 import com.example.dto.ProductAddRequest
+import com.example.dto.ProductEditRequest
 import com.example.model.Product
 import com.example.repository.ProductRepository
 import com.example.service.ProductService
@@ -21,13 +22,11 @@ class ProductController(
     private val productService: ProductService
 ) {
 
-    // Main page (renders header, button, empty #table area, add form)
     @GetMapping
     fun index(model: Model): String {
         return "products/index"
     }
 
-    // Returns the table fragment (HTMX swaps this into #table)
     @GetMapping("/table")
     fun table(model: Model): String {
         val products = productRepository.findAll()
@@ -35,7 +34,6 @@ class ProductController(
         return "products/_table :: table"
     }
 
-    // Add new product via HTMX POST; returns updated table fragment
     @PostMapping
     fun add(@ModelAttribute product: ProductAddRequest, model: Model): String {
         productService.save(product)
@@ -43,48 +41,54 @@ class ProductController(
         return "products/_table :: table"
     }
 
-    @GetMapping("/{id}/edit")
-    fun editForm(@PathVariable id: Long, model: Model): String {
-        val product = productRepository.findById(id)
-        model.addAttribute("product", product)
-        return "products/edit"
+    @GetMapping("/search")
+    fun searchPage(): String {
+        return "products/search"
     }
 
-    @PostMapping("/{id}/edit")
-    fun edit(@PathVariable id: Long, @ModelAttribute product: ProductAddRequest): String {
-        productService.update(id,product)
-        return "redirect:/products"
+    @GetMapping("/search/results")
+    fun searchResults(@RequestParam query: String, model: Model): String {
+        val products = if (query.isBlank()) {
+            productRepository.findAll()
+        } else {
+            productRepository.searchByTitle(query)
+        }
+        model.addAttribute("products", products)
+        return "products/_table :: table"
     }
 
-    // Delete via HTMX call, returns updated table
     @DeleteMapping("/{id}")
     fun delete(@PathVariable id: Long, model: Model): String {
-
         productRepository.deleteById(id)
         model.addAttribute("products", productRepository.findAll())
         return "products/_table :: table"
     }
 
 
-    // Navigate to search page
-    @GetMapping("/search")
-    fun searchPage(): String {
-        return "products/search"
+    @GetMapping("/{id}/edit")
+    fun editPage(@PathVariable id: Long, model: Model): String {
+        val product = productRepository.findById(id)
+            ?: throw IllegalArgumentException("Product not found")
+        model.addAttribute("product", product)
+        return "products/edit"
     }
 
-    // Live search results (returns only the table fragment)
-    @GetMapping("/search/results")
-    fun searchResults(@RequestParam query: String?, model: Model): String {
-        val results = if (query.isNullOrBlank()) {
-            productRepository.findAll()
-        } else {
-            productRepository.findByTitleLike(query)
-        }
-        model.addAttribute("products", results)
-        return "products/_table :: table"
+    @PostMapping("/{id}/edit")
+    fun update(
+        @PathVariable id: Long,
+        @ModelAttribute request: ProductEditRequest
+    ): String {
+        val existing = productRepository.findById(id)
+            ?: throw IllegalArgumentException("Product not found")
+
+        val updated = existing.copy(
+            title = request.title,
+            vendor = request.vendor,
+            productType = request.productType,
+            updatedAt = java.time.OffsetDateTime.now()
+        )
+
+        productRepository.update(updated)
+        return "redirect:/products"
     }
-
-
-
-
 }

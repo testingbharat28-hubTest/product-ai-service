@@ -39,13 +39,14 @@
     <div class="flex-between flex-between-top">
         <h1>Products Dashboard</h1>
 
-        <wa-button onclick="window.location.href='/products/search'" class="wa-button wa-button-secondary">
+        <wa-button class="wa-button wa-button-secondary" onclick="window.location.href='/products/search'">
             <wa-icon slot="start" name="search"></wa-icon> Search
         </wa-button>
 
         <wa-button hx-get="/products/table" hx-target="#table" class="wa-button wa-button-primary">
             <wa-icon slot="start" name="refresh"></wa-icon> Load
         </wa-button>
+
     </div>
 
     <div id="add-form" class="wa-card add-form-hidden">

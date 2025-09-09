@@ -78,43 +78,38 @@ class ProductRepository(
         }
     }
 
-    fun update(product: Product): Int =
-        jdbcClient.sql(
-            """
-                UPDATE products
-                SET title = :title, vendor = :vendor, product_type = :product_type, updated_at = :updated_at
-                WHERE id = :id
-                """
-            )
-            .param("id", product.id)
-            .param("title", product.title)
-            .param("vendor", product.vendor)
-            .param("product_type", product.productType)
-            .param("updated_at", product.updatedAt) // <-- pass OffsetDateTime here
-            .update()
-
-    fun deleteById(id: Long): Int =
-        jdbcClient.sql("DELETE FROM products WHERE id = :id")
-            .param("id", id)   // <-- specify the parameter name
-            .update()
-
-
-
     fun deleteAll(){
         jdbcClient.sql("TRUNCATE TABLE products CASCADE;").update()
     }
 
-
-    fun findByTitleLike(keyword: String): List<Product> =
+    fun searchByTitle(query: String): List<Product> =
         jdbcClient.sql(
-            """
-            SELECT * FROM products
-            WHERE LOWER(title) LIKE LOWER(:kw)
-            ORDER BY created_at DESC
-            """
-            )
-            .param("kw", "%$keyword%")
+            "SELECT * FROM products WHERE LOWER(title) LIKE LOWER(:query) ORDER BY created_at DESC"
+        )
+            .param("query", "%$query%")
             .query(this::mapRow)
             .list()
+
+    fun deleteById(id: Long) {
+        jdbcClient.sql("DELETE FROM products WHERE id = :id")
+            .param("id", id)
+            .update()
+    }
+
+
+    fun update(product: Product): Int =
+        jdbcClient.sql(
+            """
+        UPDATE products 
+        SET title = :title, vendor = :vendor, product_type = :product_type, updated_at = :updated_at
+        WHERE id = :id
+        """
+        )
+            .param("id", product.id)
+            .param("title", product.title)
+            .param("vendor", product.vendor)
+            .param("product_type", product.productType)
+            .param("updated_at", product.updatedAt)
+            .update()
 
 }
