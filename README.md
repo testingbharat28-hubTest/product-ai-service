@@ -9,9 +9,8 @@ This project demonstrates a clean architecture with REST APIs, web views, and da
 - ✅ Built with **Kotlin** and **Spring Boot**
 - ✅ **Thymeleaf** templating for dynamic HTML pages
 - ✅ **PostgreSQL** database integration
-- ✅ CRUD operations with **Spring Data JPA**
+- ✅ CRUD operations with **Spring JDBC Client**
 - ✅ REST + Web interface support
-- ✅ Docker support (optional)
 
 ---
 
@@ -25,21 +24,22 @@ This project demonstrates a clean architecture with REST APIs, web views, and da
 ---
 
 ## ⚙️ Project Structure
+```
 src
 ├── main
 │ ├── kotlin/com/example
 │ │ ├── controller # Web + API controllers
-│ │ ├── entity # JPA entities
-│ │ ├── repository # Spring Data repositories
+│ │ ├── entity # Entities (models)
+│ │ ├── repository # Database repositories
 │ │ ├── service # Business logic
 │ │ └── Application.kt
 │ └── resources
 │ ├── templates # Thymeleaf templates (HTML)
 │ ├── static # CSS/JS/images
-│ └── application.yml
+│ └── application.properties
 └── test
 └── kotlin/com/example
-
+```
 
 ---
 
@@ -48,22 +48,24 @@ src
 ### 1️⃣ Prerequisites
 - JDK 21+  
 - Gradle 8+  
-- PostgreSQL installed & running
+- PostgreSQL installed & running  
 
+---
 
 ## 📖 Product API Endpoints
 
-| Method | Endpoint              | Description                           | View/Response                |
-|--------|-----------------------|---------------------------------------|-------------------------------|
-| GET    | `/products`           | Show products index page              | `products/index` (Thymeleaf) |
-| GET    | `/products/table`     | Fetch product list (HTML fragment)    | `products/_table :: table`   |
-| POST   | `/products`           | Add a new product                     | `products/_table :: table`   |
-| GET    | `/products/search`    | Show search page                      | `products/search`            |
-| GET    | `/products/search/results?query=...` | Search products by title           | `products/_table :: table`   |
-| DELETE | `/products/{id}`      | Delete product by ID                  | `products/_table :: table`   |
-| GET    | `/products/{id}/edit` | Show edit form for product            | `products/edit`              |
-| POST   | `/products/{id}/edit` | Update product details                | Redirect → `/products`       |
+| Method | Endpoint                        | Description                  | View/Response                |
+|--------|---------------------------------|------------------------------|-------------------------------|
+| GET    | `/products`                     | Show products index page     | `products/index` (Thymeleaf) |
+| GET    | `/products/table`               | Fetch product list (fragment)| `products/_table :: table`   |
+| POST   | `/products`                     | Add a new product            | `products/_table :: table`   |
+| GET    | `/products/search`              | Show search page             | `products/search`            |
+| GET    | `/products/search/results?query=...` | Search products by title | `products/_table :: table`   |
+| DELETE | `/products/{id}`                | Delete product by ID         | `products/_table :: table`   |
+| GET    | `/products/{id}/edit`           | Show edit form for product   | `products/edit`              |
+| POST   | `/products/{id}/edit`           | Update product details       | Redirect → `/products`       |
 
+---
 
 ## 🗄️ Database Schema
 
@@ -80,19 +82,15 @@ CREATE TABLE public.products (
 
 -- Index for faster search by title
 CREATE INDEX idx_products_title ON products USING btree (title);
+```
+---
 
 
+## 👨‍💻 Development Notes
+- Use **Thymeleaf** for server-side rendering of dynamic HTML pages.  
+- Expose **REST APIs** for integration with frontend or mobile clients.  
+- Use **Spring JDBC Client** for database operations.  
+- Configure **environment variables** for database credentials in production.  
+- Structure code in **Model + View + Controller** layers for maintainability.  
+- Use **Gradle Kotlin DSL** for building and managing dependencies.  
 
-👨‍💻 Development Notes
-
-Use Thymeleaf for server-side rendering.
-
-Expose REST APIs for integration with frontend/mobile apps.
-
-Use Spring Data JPA for DB queries.
-
-For production, configure environment variables instead of hardcoding DB credentials.
-
-📜 License
-
-This project is licensed under the MIT License.
